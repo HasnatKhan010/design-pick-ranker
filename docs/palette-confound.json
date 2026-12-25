@@ -1,0 +1,279 @@
+{
+  "balanced": false,
+  "seed": 204,
+  "margin": 0.12,
+  "training_families": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11
+  ],
+  "held_out_families": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "synthetic": {
+    "decks": {
+      "skips": 6,
+      "ties": 19,
+      "eligible": 71,
+      "1": {
+        "left": {
+          "agreement": 0.507,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.3125
+        },
+        "colour": {
+          "agreement": 0.868,
+          "coverage": 0.958,
+          "defer": 3,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        },
+        "spatial": {
+          "agreement": 0.823,
+          "coverage": 0.873,
+          "defer": 9,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        }
+      },
+      "3": {
+        "left": {
+          "agreement": 0.507,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.3125
+        },
+        "colour": {
+          "agreement": 0.894,
+          "coverage": 0.93,
+          "defer": 5,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        },
+        "spatial": {
+          "agreement": 0.859,
+          "coverage": 0.901,
+          "defer": 7,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        }
+      },
+      "8": {
+        "left": {
+          "agreement": 0.507,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.3125
+        },
+        "colour": {
+          "agreement": 0.908,
+          "coverage": 0.915,
+          "defer": 6,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        },
+        "spatial": {
+          "agreement": 0.857,
+          "coverage": 0.986,
+          "defer": 1,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        }
+      },
+      "16": {
+        "left": {
+          "agreement": 0.507,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.3125
+        },
+        "colour": {
+          "agreement": 0.908,
+          "coverage": 0.915,
+          "defer": 6,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        },
+        "spatial": {
+          "agreement": 0.905,
+          "coverage": 0.887,
+          "defer": 8,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        }
+      },
+      "32": {
+        "left": {
+          "agreement": 0.507,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.3125
+        },
+        "colour": {
+          "agreement": 0.908,
+          "coverage": 0.915,
+          "defer": 6,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        },
+        "spatial": {
+          "agreement": 0.906,
+          "coverage": 0.901,
+          "defer": 7,
+          "reversal_error": 0.0,
+          "top3_hit": 1.0
+        }
+      }
+    },
+    "events": {
+      "skips": 6,
+      "ties": 12,
+      "eligible": 78,
+      "1": {
+        "left": {
+          "agreement": 0.5,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.46875
+        },
+        "colour": {
+          "agreement": 0.423,
+          "coverage": 0.91,
+          "defer": 7,
+          "reversal_error": 0.0,
+          "top3_hit": 0.0
+        },
+        "spatial": {
+          "agreement": 0.493,
+          "coverage": 0.885,
+          "defer": 9,
+          "reversal_error": 0.0,
+          "top3_hit": 0.03125
+        }
+      },
+      "3": {
+        "left": {
+          "agreement": 0.5,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.46875
+        },
+        "colour": {
+          "agreement": 0.855,
+          "coverage": 0.795,
+          "defer": 16,
+          "reversal_error": 0.0,
+          "top3_hit": 0.9375
+        },
+        "spatial": {
+          "agreement": 0.733,
+          "coverage": 0.769,
+          "defer": 18,
+          "reversal_error": 0.0,
+          "top3_hit": 0.65625
+        }
+      },
+      "8": {
+        "left": {
+          "agreement": 0.5,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.46875
+        },
+        "colour": {
+          "agreement": 0.889,
+          "coverage": 0.692,
+          "defer": 24,
+          "reversal_error": 0.0,
+          "top3_hit": 0.96875
+        },
+        "spatial": {
+          "agreement": 0.732,
+          "coverage": 0.91,
+          "defer": 7,
+          "reversal_error": 0.0,
+          "top3_hit": 0.65625
+        }
+      },
+      "16": {
+        "left": {
+          "agreement": 0.5,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.46875
+        },
+        "colour": {
+          "agreement": 0.891,
+          "coverage": 0.705,
+          "defer": 23,
+          "reversal_error": 0.0,
+          "top3_hit": 0.96875
+        },
+        "spatial": {
+          "agreement": 0.786,
+          "coverage": 0.897,
+          "defer": 8,
+          "reversal_error": 0.0,
+          "top3_hit": 0.6875
+        }
+      },
+      "32": {
+        "left": {
+          "agreement": 0.5,
+          "coverage": 1.0,
+          "defer": 0,
+          "reversal_error": 1.0,
+          "top3_hit": 0.46875
+        },
+        "colour": {
+          "agreement": 0.93,
+          "coverage": 0.731,
+          "defer": 21,
+          "reversal_error": 0.0,
+          "top3_hit": 0.96875
+        },
+        "spatial": {
+          "agreement": 0.826,
+          "coverage": 0.885,
+          "defer": 9,
+          "reversal_error": 0.0,
+          "top3_hit": 0.71875
+        }
+      }
+    }
+  },
+  "withdrawal": {
+    "decks_max_shift": 2.034065067768097,
+    "events_unchanged": true,
+    "same_image": {
+      "name": "Forma",
+      "deck_score_before": 0.6137142181396484,
+      "event_score": -0.6137142181396484,
+      "deck_score_after": 0.44883203506469727
+    }
+  }
+}

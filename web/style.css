@@ -1,0 +1,30 @@
+:root{--accent:#bc3c1b;--deep:#962e13;--pale:#ffede6;--ink:#242220;--paper:#f8f7f4;--line:#e4e1dc;--muted:#706b65}
+.intro{margin:3px 0 30px}
+.intro b{color:var(--ink);font-weight:600}
+.art{display:block;padding:10px 10px 0;overflow:hidden;text-align:left;min-width:0;transition:transform .18s,box-shadow .18s}
+.art:hover{transform:translateY(-3px);background:white;box-shadow:0 5px 14px #3d230e15}
+.canvas,.thumb{background:#eeece9;border-radius:10px;aspect-ratio:3/2;display:block;overflow:hidden}
+.canvas img,.thumb img{display:block;width:100%;height:100%;object-fit:contain}
+.caption{padding:17px 10px;font-size:18px;font-weight:600;letter-spacing:-.4px}
+.caption .line{gap:12px;min-width:0;overflow-wrap:anywhere}
+.key{background:#f4f3ef;font-size:13px;border:1px solid var(--line);border-radius:6px;width:29px;height:29px;display:grid;place-items:center;flex:none}
+.pick{display:flex;align-items:center;gap:7px;font-size:14px;letter-spacing:0;color:var(--accent)}
+.controls{padding:23px 0}
+.controls button{min-width:100px}
+.controls label{font-size:15px}
+.guidance{border-top:1px solid var(--line);padding:20px 0;font-size:14px}
+.dots{display:flex;gap:4px;padding:0 5px}
+.dots i{width:18px;height:6px;border-radius:6px;background:#ddd9d2}
+.dots .on{background:var(--accent)}
+.gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.thumb{position:relative;cursor:pointer}
+.thumb input[type=checkbox]{position:absolute;top:14px;left:14px;width:21px;height:21px;cursor:pointer;margin:0}
+.tile{padding:8px}
+.tile:has(:checked){border:1px solid var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.details{padding:14px 7px 7px}
+.entry{padding:16px}
+.mini{display:flex;gap:4px;margin-right:8px}
+.mini img{width:75px;aspect-ratio:3/2;border-radius:5px;object-fit:contain}
+summary{cursor:pointer}
+@media(max-width:880px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:690px){.gallery{grid-template-columns:1fr}.controls button{min-width:68px}.caption{padding:9px 4px;font-size:16px}.art{padding:6px 6px 0}.intro{margin:0 0 16px}.controls{padding:15px 0}.guidance{padding:12px 0}.canvas{max-height:32vh;aspect-ratio:auto}.canvas img{max-height:32vh}.intro .row{gap:4px}.pick{font-size:13px}.controls label{font-size:14px}}

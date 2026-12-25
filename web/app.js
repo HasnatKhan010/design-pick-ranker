@@ -1,0 +1,155 @@
+let key=1, briefs, page='compare', state, pair, fresh=false, selected=[], turn=0
+const tabs=[['compare','Compare'],['gallery','Shortlist'],['lessons','History']]
+const asset=id=>state.images.find(x=>x.id===id)
+const url=id=>`/api/${key}/images/${id}`
+const image=id=>`<img src="${url(id)}" alt="${esc(asset(id).name)}">`
+async function navigate(to,ids=null) {
+  const seq=++turn
+  page=to
+  selected=[]
+  header(tabs,page,btn('Add image','addImage()','dark','plus'))
+  const [b,s] = await Promise.all([api('briefs'), api(key+'/gallery')])
+  if (seq!==turn) return
+  briefs=b; state=s
+  if (page==='compare' && state.images.length>=2) {
+    const p=await api(key+'/pairs',ids)
+    if (seq!==turn) return
+    pair=p
+  }
+  render()
+}
+function intro(title,sub){
+  return `<div class="intro"><div><h1>${title}</h1><p class="sub">${sub}</p></div>
+    <div class="row"><select aria-label="Design brief" onchange="switchBrief(this.value)">${options(briefs,key)}<option value="new">＋ New brief</option></select>
+    ${btn('Brief notes','editNote()','small ghost','link')}</div></div>
+    ${state.brief.note?`<details class="notice"><summary>${esc(state.brief.name)} · Decision attached</summary><p>${esc(state.brief.note)}</p></details>`:''}`
+}
+function switchBrief(v){
+  if(v==='new'){
+    $('select').value=key
+    modal('Create a brief','<label>Brief name<input required name="name" maxlength="60"></label>','Create brief',async form=>{
+      key=(await api('briefs',{name:form.get('name')})).id
+      await navigate('compare')
+    })
+  } else { key=+v; fresh=false; navigate(page) }
+}
+function editNote(){
+  modal('Brief notes',`<label>Attach a Tradeoff Lab decision<input type="file" accept=".json" onchange="attach(this)"></label>
+    <label>Direction for this brief<textarea id="note" name="note" rows="7" maxlength="2000">${esc(state.brief.note)}</textarea></label><small>Text is for your reference. Only taught comparisons change rankings.</small>`,'Save notes',async form=>{
+      await api(key+'/note',{note:form.get('note')})
+      state.brief.note=form.get('note')
+      render()
+    })
+}
+async function attach(input){
+  const p=await readPacket(input,'choice')
+  $('#note').value=`${p.selected} · ${p.context}\n${p.rationale}\n${p.reference||''}`.slice(0,2000)
+}
+function addImage(){
+  modal('Add an image',`<label>Design name<input required name="name" maxlength="80"></label>
+    <label>Design family<input required name="family" maxlength="64" placeholder="e.g. Grid studies"></label>
+    <small>Use one family name for variants of the same concept.</small>
+    <label>PNG or JPEG · up to 8 MB<input type="file" name="file" accept="image/png,image/jpeg" required></label>`,'Add to brief',async form=>{
+      await api(key+'/images',form)
+      fresh=false
+      await navigate('gallery')
+    })
+}
+function render(){
+  if (page==='compare') compare()
+  if (page==='gallery') gallery()
+  if (page==='lessons') lessons()
+}
+function card(id,letter){
+  const r=asset(id)
+  return `<button class="art box" onclick="choose('${letter}')" aria-label="Choose ${letter} · ${esc(r.name)}">
+    <span class="canvas">${image(id)}</span>
+    <span class="row spread wide caption"><span class="line"><span class="key">${letter}</span>${esc(r.name)}</span>
+      <span class="pick">Choose ${letter} ${icon('next',16)}</span></span></button>`
+}
+function guidance(){
+  const n=state.lessons
+  return `<div class="row spread guidance"><span class="row"><b>${n} ${n===1?'lesson':'lessons'}</b>
+    <span class="dots">${Array.from({length:state.minimum},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>
+    <small>${n<state.minimum?`Teach ${state.minimum-n} more for an initial ranking`:'Preference direction active'}</small></span>
+    ${btn('View shortlist',"navigate('gallery')",'ghost small','grid')}</div>`
+}
+function compare(){
+  const head=intro('Which fits the brief?',`Choose a direction for <b>${esc(state.brief.name)}</b>. The order is randomized.`)
+  if(state.images.length<2){
+    $('#main').innerHTML=head+'<div class="box empty"><h2>Start with two designs</h2><p>Add at least two images to compare them.</p></div>'
+    return
+  }
+  $('#main').innerHTML=head+`<div class="grid pair">${card(pair.a,'A')}${card(pair.b,'B')}</div>
+    <div class="row spread controls"><label class="row"><input type="checkbox" id="teach">Teach this choice</label>
+    <div class="row">${btn('Tie',"choose('tie')",'','minus')+btn('Skip',"choose('skip')",'','next')}</div></div>${guidance()}`
+}
+async function choose(choice) {
+  const teach=$('#teach').checked && ['A','B'].includes(choice)
+  document.querySelectorAll('.art,.controls button').forEach(el=>el.disabled=true)
+  try{
+    await api(`${key}/pairs/${pair.id}`,{choice,teach})
+    await navigate('compare')
+    notify(teach?'Lesson saved.':'Response saved without training.')
+  } finally {document.querySelectorAll('.art,.controls button').forEach(el=>el.disabled=false)}
+}
+function ranked(){
+  return state.images.filter(r=>!fresh||!r.seen)
+}
+function gallery(){
+  const rows=ranked()
+  $('#main').innerHTML=intro('Your shortlist','Compare scores within this brief or select two designs to review.')+
+   `<div class="row spread tools"><label class="row"><input type="checkbox" ${fresh?'checked':''} onchange="fresh=this.checked;selected=[];gallery()">Untaught images only</label>
+   <div class="row">${btn('Compare selected','reviewSelected()','','swap')+btn('Export top three','exportTop()','primary','download')}</div></div>
+   ${state.lessons < state.minimum ? `<div class="notice">${state.lessons?'Provisional order':'Library order'} · Teach ${state.minimum-state.lessons} more choices for an initial ranking.</div>`:
+   '<p class="sub">A gap under 0.12 is too close to call. Higher scores indicate a stronger match.</p>'}
+   <div class="gallery top">${rows.map((r,i)=>`<div class="box tile"><label class="thumb">${image(r.id)}
+      <input type="checkbox" aria-label="Select ${esc(r.name)}" onchange="toggle(${r.id},this)" ${selected.includes(r.id)?'checked':''}></label>
+      <div class="row spread details"><div><h3>${state.lessons?String(i+1).padStart(2,'0')+' · ':''}${esc(r.name)}</h3>
+      <small>Family ${esc(r.family)}${r.seen?' · Taught':''}</small></div>
+      <div class="row">${r.score===null?'':`<span class="tag">${r.score.toFixed(2)}${r.close?' · Close':''}</span>`}
+      ${btn('',`removeImage(${r.id})`,'ghost square','trash').replace('<button ','<button aria-label="Remove image" ')}</div></div></div>`).join('')}</div>
+    ${rows.length?'':'<div class="empty">No matching designs. Try adding new images.</div>'}`
+}
+function toggle(id,box){
+  if (box.checked && selected.length>=2) { box.checked=false; return notify('Select two designs at a time.') }
+  selected=box.checked?[...selected,id]:selected.filter(x=>x!==id)
+}
+function reviewSelected(){
+  if(selected.length!==2) return notify('Select two designs first.')
+  navigate('compare',selected)
+}
+async function exportTop(){
+  const rows=ranked().slice(0,3)
+  if (!rows.length||state.lessons<state.minimum) return notify('Teach three lessons and include at least one image first.')
+  const items=await Promise.all(rows.map(async r=>{
+    const blob=await (await fetch(url(r.id))).blob()
+    const uri=await new Promise((resolve,reject)=>{
+      const reader=new FileReader()
+      reader.onload=()=>resolve(reader.result)
+      reader.onerror=reject
+      reader.readAsDataURL(blob)
+    })
+    return `<figure><img src="${uri}" alt="${esc(r.name)}"><figcaption>${esc(r.name)} · ${r.score.toFixed(2)}${r.close?' · Close':''}</figcaption></figure>`
+  }))
+  save('shortlist.html',`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Design Pick</title><style>body{max-width:920px;margin:5% auto;padding:0 5%;font:18px Arial;color:#242321}figure{margin:32px 0;break-inside:avoid}img{width:100%;display:block;margin-bottom:10px}</style><h1>${esc(state.brief.name)}</h1><p>Design Pick · ${state.lessons} lessons · Higher scores indicate a stronger fit. Close results need review.</p>${items.join('')}`,'text/html')
+}
+async function removeImage(id){
+  if (!confirm('Remove this image and its cached features? All comparisons containing it will also be removed.')) return
+  await api(`${key}/images/${id}`,undefined,'DELETE')
+  navigate('gallery')
+}
+function lessons(){
+  $('#main').innerHTML=intro('Review history','Withdrawing a lesson keeps your original response in the journal.')+
+    `<div class="stack">${state.reviews.map(r=>`<div class="box entry row spread"><div class="row">
+     <div class="mini">${image(r.a)}${image(r.b)}</div>
+     <div><h3>${esc(asset(r.a).name)} / ${esc(asset(r.b).name)}</h3>
+     <small>${date(r.shown)} · ${['A','B'].includes(r.choice)?'Chose '+esc(asset(r[r.choice.toLowerCase()]).name):r.choice} · Forecast ${['A','B'].includes(r.forecast)?esc(asset(r[r.forecast.toLowerCase()]).name):esc(r.forecast)}</small></div></div>
+     ${r.taught?btn('Withdraw lesson',`forget(${r.id})`,'small','undo'):'<span class="tag gray">No active lesson</span>'}</div>`).join('')||'<div class="box empty"><h2>No reviews yet</h2><p>Choose a pair to start exploring your preferences.</p></div>'}</div>`
+}
+async function forget(id){
+  await api(`${key}/lessons/${id}`,undefined,'DELETE')
+  await navigate('lessons')
+  notify('Lesson withdrawn. The shortlist has been recalculated.')
+}
+navigate('compare')
