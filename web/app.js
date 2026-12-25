@@ -96,6 +96,20 @@ async function choose(choice) {
 function ranked(){
   return state.images.filter(r=>!fresh||!r.seen)
 }
+function pendingCard(){
+  if (!state.pending_pairs?.length) return ''
+  return `<section class="box pad stack top"><b>Pending close decisions (gap under ${state.margin.toFixed(2)})</b>
+    <small>Compare both designs together or record a tie. Ties leave all scores unchanged.</small>
+    ${state.pending_pairs.map(p=>`<div class="row spread"><div class="row"><div class="mini">${image(p.a)}${image(p.b)}</div>
+      <div><b>${esc(p.a_name)} / ${esc(p.b_name)}</b><br><small>${p.a_score.toFixed(2)} vs ${p.b_score.toFixed(2)} · gap ${p.gap.toFixed(2)}</small></div></div>
+      <div class="row">${btn('Compare pair',`navigate('compare',[${p.a},${p.b}])`,'small','swap')}${btn('Keep as tie',`keepTie(${p.a},${p.b})`,'small ghost','minus')}</div></div>`).join('')}</section>`
+}
+async function keepTie(a,b){
+  const p=await api(key+'/pairs',[a,b])
+  await api(`${key}/pairs/${p.id}`,{choice:'tie',teach:false})
+  await navigate('gallery')
+  notify('Marked as a tie. All scores stayed unchanged.')
+}
 function gallery(){
   const rows=ranked()
   $('#main').innerHTML=intro('Your shortlist','Compare scores within this brief or select two designs to review.')+
@@ -103,6 +117,7 @@ function gallery(){
    <div class="row">${btn('Compare selected','reviewSelected()','','swap')+btn('Export top three','exportTop()','primary','download')}</div></div>
    ${state.lessons < state.minimum ? `<div class="notice">${state.lessons?'Provisional order':'Library order'} · Teach ${state.minimum-state.lessons} more choices for an initial ranking.</div>`:
    '<p class="sub">A gap under 0.12 is too close to call. Higher scores indicate a stronger match.</p>'}
+   ${pendingCard()}
    <div class="gallery top">${rows.map((r,i)=>`<div class="box tile"><label class="thumb">${image(r.id)}
       <input type="checkbox" aria-label="Select ${esc(r.name)}" onchange="toggle(${r.id},this)" ${selected.includes(r.id)?'checked':''}></label>
       <div class="row spread details"><div><h3>${state.lessons?String(i+1).padStart(2,'0')+' · ':''}${esc(r.name)}</h3>

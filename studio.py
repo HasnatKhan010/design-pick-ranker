@@ -81,8 +81,20 @@ def gallery(db, key):
     for i, row in enumerate(rows):
         row["close"] = vector is not None and any(
             abs(rows[j]["score"]-row["score"]) < MARGIN for j in (i-1, i+1) if 0 <= j < len(rows))
+    decided = {frozenset([r["a"], r["b"]]) for r in reviews if r["taught"] or r["choice"] == "tie"}
+    pending_pairs = []
+    if vector is not None and len(differences) >= MIN_LESSONS:
+        for left, right in zip(rows, rows[1:]):
+            gap = abs(left["score"] - right["score"])
+            if gap < MARGIN and frozenset([left["id"], right["id"]]) not in decided:
+                pending_pairs.append({
+                    "a": left["id"], "b": right["id"],
+                    "a_name": left["name"], "b_name": right["name"],
+                    "a_score": round(left["score"], 4), "b_score": round(right["score"], 4),
+                    "gap": round(gap, 4),
+                })
     return dict(brief=info, images=rows, reviews=reviews, lessons=len(differences),
-                minimum=MIN_LESSONS, margin=MARGIN, encoder=VERSION)
+                minimum=MIN_LESSONS, margin=MARGIN, encoder=VERSION, pending_pairs=pending_pairs)
 
 
 def present(db, key, ids=None, rng=None):
