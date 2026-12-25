@@ -65,3 +65,21 @@ class StudioTests(unittest.TestCase):
             studio.present(self.db, 1, (1,10))
         with self.assertRaises(HTTPException):
             studio.add(self.db, 1, "Not an image", "Test", b"bad")
+
+    def test_pending_close_pair_tie_leaves_scores_unchanged(self):
+        raw = (studio.BASE / "samples" / "00-Forma.png").read_bytes()
+        clone_a = studio.add(self.db, 1, "Forma Copy A", "00", raw)
+        clone_b = studio.add(self.db, 1, "Forma Copy B", "00", raw)
+        ids = [r["id"] for r in studio.gallery(self.db, 1)["images"] if r["id"] not in (clone_a, clone_b)]
+        for i in range(3):
+            pair = studio.present(self.db, 1, (ids[i], ids[i + 1]), random.Random(i))
+            studio.choose(self.db, 1, pair["id"], "A", True)
+        before = studio.gallery(self.db, 1)
+        scores_before = {r["id"]: r["score"] for r in before["images"]}
+        pending = [p for p in before["pending_pairs"] if {p["a"], p["b"]} == {clone_a, clone_b}]
+        self.assertTrue(pending)
+        tie_pair = studio.present(self.db, 1, (clone_a, clone_b))
+        studio.choose(self.db, 1, tie_pair["id"], "tie", False)
+        after = studio.gallery(self.db, 1)
+        self.assertEqual(scores_before, {r["id"]: r["score"] for r in after["images"]})
+        self.assertFalse([p for p in after["pending_pairs"] if {p["a"], p["b"]} == {clone_a, clone_b}])

@@ -1,5 +1,10 @@
 # Design Pick
 
+[![CI](https://github.com/HasnatKhan010/design-pick-ranker/actions/workflows/checks.yml/badge.svg)](https://github.com/HasnatKhan010/design-pick-ranker/actions/workflows/checks.yml)
+![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Pillow + NumPy](https://img.shields.io/badge/vision-Pillow%20%2B%20NumPy-4B8BBE)
+![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
+
 Learn a different visual direction for every brief and export a three-image review sheet.
 
 **Pillow · NumPy · SQLite · FastAPI** · Local single-user application · Python 3.12
@@ -50,6 +55,10 @@ Run these commands in the activated environment. Tests and evaluation use dispos
 python -m unittest discover -s tests -v
 python evaluate.py
 ```
+
+## License
+
+Licensed under the [MIT License](LICENSE).
 
 ## Storage and limits
 

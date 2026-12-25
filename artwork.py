@@ -27,8 +27,16 @@ NAMES = [
 
 @lru_cache(maxsize=20)
 def font(size, serif=False, bold=False):
-    filename = ("DejaVuSerif" if serif else "DejaVuSans") + ("-Bold" if bold else "") + ".ttf"
-    return ImageFont.truetype(filename, size)
+    candidates = [
+        ("DejaVuSerif" if serif else "DejaVuSans") + ("-Bold" if bold else "") + ".ttf",
+        ("georgiab.ttf" if bold else "georgia.ttf") if serif else ("arialbd.ttf" if bold else "arial.ttf"),
+    ]
+    for filename in candidates:
+        try:
+            return ImageFont.truetype(filename, size)
+        except OSError:
+            continue
+    raise OSError(f"No suitable font found among {candidates}.")
 
 
 def render(family, variant, balanced=True):
