@@ -8,7 +8,7 @@ import vision
 
 out = Path("_site")
 out.mkdir(exist_ok=True)
-for name in ("index.html","app.js","common.js","blind.js","base.css","style.css","logo.svg","font.css","OFL.txt"):
+for name in ("index.html","work.js","work.css","app.js","common.js","blind.js","base.css","style.css","logo.svg","font.css","OFL.txt"):
     shutil.copy(Path("web") / name, out)
 shutil.copy("demo.js", out)
 items = []
