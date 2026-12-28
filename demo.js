@@ -1,9 +1,9 @@
-// In-memory adapter. The sample vectors are computed by the Python release encoders.
+// Local view state with optional shared storage. Only the demo loads sample vectors.
 const demo = (() => {
   let imageId=0, reviewId=0
-  const library=['Client decks','Event posters'].map((name,i)=>({
+  let library=(window.cloud?['First brief']:['Client decks','Event posters']).map((name,i)=>({
     id:i+1,name,note:'',encoder:fixtures.grid,exposed:new Set(),sheets:[],reviews:[],
-    items:fixtures.items.map(r=>({...r,id:++imageId}))
+    items:window.cloud?[]:fixtures.items.map(r=>({...r,id:++imageId}))
   }))
   const check=(ok,message)=>{if(!ok) throw Error(message)}
   const info=({id,name,note,encoder})=>({id,name,note,encoder})
@@ -44,7 +44,18 @@ const demo = (() => {
       margin,encoder:b.encoder,pending_pairs}
   }
 
-  function present(b,ids){
+  function comparisonContext(b,ids){
+    return JSON.stringify([b.id,b.name,b.note,b.encoder,...ids.map(id=>b.items.find(r=>r.id===id)?.asset)])
+  }
+
+  // Recompute a local forecast after synchronization. Preserve the original
+  // orientation only if both designs and the direction are still identical.
+  function resume(id,previous){
+    const b=get(id), ids=[previous.a,previous.b]
+    if(previous.context===comparisonContext(b,ids))return present(b,ids,true)
+  }
+
+  function present(b,ids,keepOrder=false){
     const {images,reviews,lessons,minimum,margin}=gallery(b)
     check(images.length>=2,'Add two designs first.')
     let pair
@@ -59,12 +70,12 @@ const demo = (() => {
       const gap=([x,y])=>Math.abs(x.score-y.score)
       pair=!reviews.length?pool[0]:!lessons?pool[random(pool.length)]:pool.reduce((x,y)=>gap(x)<=gap(y)?x:y)
     }
-    const [x,y]=random(2)?pair:pair.slice().reverse()
+    const [x,y]=keepOrder||random(2)?pair:pair.slice().reverse()
     const gap=x.score-y.score
     const result={id:++reviewId,a:x.id,b:y.id}
     b.reviews.unshift({...result,shown:now(),encoder:b.encoder,taught:false,choice:null,
       forecast:lessons<minimum?'warming up':Math.abs(gap)<margin?'too close':gap>0?'A':'B'})
-    return result
+    return window.cloud?{...result,context:comparisonContext(b,[x.id,y.id])}:result
   }
 
   function assess(b,body,submit){
@@ -92,6 +103,13 @@ const demo = (() => {
   }
 
   async function api(path,body,method){
+    const result=await request(path,body,method)
+    // Merely opening a comparison presents a transient pair, even with explicit IDs.
+    if((body||method==='DELETE')&&!path.endsWith('/pairs'))window.cloud?.changed()
+    return result
+  }
+
+  async function request(path,body,method){
     if(path==='briefs'){
       if(!body) return library.map(info)
       const name=body.name.trim()
@@ -111,11 +129,16 @@ const demo = (() => {
         const item=b.items.find(r=>r.id===+arg)
         check(item,'Image not found.')
         if(item.src.startsWith('blob:')) URL.revokeObjectURL(item.src)
+        proofMarks.delete(b.id+'/'+item.id)
         b.items=b.items.filter(r=>r!==item)
         b.reviews=b.reviews.filter(r=>r.a!==+arg&&r.b!==+arg)
         return {removed:+arg}
       }
       const item=await upload(body)
+      if(b!==get(+scope)){
+        URL.revokeObjectURL(item.src)
+        throw Error('The brief changed during upload. Add this image again.')
+      }
       b.items.push(item)
       return {id:item.id}
     }
@@ -134,14 +157,21 @@ const demo = (() => {
   async function upload(form){
     const name=form.get('name').trim(),family=form.get('family').trim(),file=form.get('file')
     check(name&&family,'Name the design and its family.')
+    const {image,grid,pca}=await encode(file)
+    const asset=await window.cloud?.upload(image)
+    return {id:++imageId,name,family,asset,grid,pca,src:URL.createObjectURL(image)}
+  }
+
+  async function encode(file){
     const bytes=new Uint8Array(await file.slice(0,8).arrayBuffer())
     check(file.size<=8000000 && (bytes[0]===255&&bytes[1]===216&&bytes[2]===255 ||
       bytes.join(',')==='137,80,78,71,13,10,26,10'),'Choose a valid PNG or JPEG up to 8 MB.')
-    const bitmap=await createImageBitmap(file)
+    // Serve only verified raster MIME types, even if the store returned generic bytes.
+    const image=file.slice(0,file.size,bytes[0]===255?'image/jpeg':'image/png')
+    const bitmap=await createImageBitmap(image)
     try{
       check(bitmap.width*bitmap.height<=16000000,'Use at most 16 megapixels.')
-      const grid=features(bitmap,false),pca=features(bitmap,true)
-      return {id:++imageId,name,family,grid,pca,src:URL.createObjectURL(file)}
+      return {image,grid:features(bitmap,false),pca:features(bitmap,true)}
     }finally{bitmap.close()}
   }
 
@@ -174,6 +204,104 @@ const demo = (() => {
     }
     return rgb.concat(patches,texture)
   }
-  return {api,src}
+
+  // Never sync object URLs, derived features or unanswered pairs. Keep the image
+  // high-water mark so a deleted candidate's ID cannot be reused by an open sheet.
+  async function read(){
+    return structuredClone({version:1,imageId,briefs:library.map(b=>({
+      ...info(b),exposed:[...b.exposed],sheets:b.sheets,
+      reviews:b.reviews.filter(r=>r.choice),
+      items:b.items.map(({id,name,family,asset})=>({
+        id,name,family,asset,proof:proofMarks.get(b.id+'/'+id)??{include:false,note:''}
+      }))
+    }))})
+  }
+
+  // Member-supplied data must never select URLs or become executable markup.
+  function validate(snapshot){
+    const require=ok=>check(ok,'Invalid Design Pick workspace data.')
+    const id=n=>Number.isSafeInteger(n)&&n>0&&n<=2147483647
+    const text=(s,n)=>typeof s==='string'&&s.length<=n
+    const encoder=v=>[fixtures.grid,fixtures.pca].includes(v)
+    const timestamp=s=>text(s,30)&&Number.isFinite(Date.parse(s))
+    const unique=a=>Array.isArray(a)&&new Set(a).size===a.length
+    const images=new Set(),reviews=new Set(),assets=new Set()
+    require(snapshot?.version===1&&(snapshot.imageId===0||id(snapshot.imageId)))
+    require(Array.isArray(snapshot.briefs)&&snapshot.briefs.length>0)
+    for(const [index,b] of snapshot.briefs.entries()){
+      require(b?.id===index+1&&text(b.name,60)&&b.name.trim()&&text(b.note,2000)&&encoder(b.encoder))
+      require(unique(b.exposed)&&b.exposed.every(f=>text(f,128)))
+      require(Array.isArray(b.items)&&Array.isArray(b.reviews)&&Array.isArray(b.sheets))
+      const ids=new Set()
+      for(const r of b.items){
+        require(id(r?.id)&&r.id<=snapshot.imageId&&!images.has(r.id))
+        require(text(r.name,80)&&text(r.family,64)&&text(r.proof?.note,500)&&typeof r.proof.include==='boolean')
+        require(text(r.asset,36)&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(r.asset))
+        require(!assets.has(r.asset))
+        assets.add(r.asset)
+        ids.add(r.id)
+        images.add(r.id)
+      }
+      for(const r of b.reviews){
+        require(id(r?.id)&&!reviews.has(r.id)&&ids.has(r.a)&&ids.has(r.b)&&r.a!==r.b)
+        require(timestamp(r.shown)&&encoder(r.encoder)&&typeof r.taught==='boolean')
+        require(['A','B','too close','warming up'].includes(r.forecast))
+        require(['A','B'].includes(r.choice)||(!r.taught&&['skip','tie'].includes(r.choice)))
+        reviews.add(r.id)
+      }
+      for(const s of b.sheets){
+        require(timestamp(s?.created)&&encoder(s.encoder)&&unique(s.ids)&&unique(s.codes))
+        require(s.ids.length===s.codes.length&&s.ids.length>=4&&s.ids.length<=64)
+        require(s.ids.every(n=>id(n)&&n<=snapshot.imageId))
+        require(s.codes.every(c=>text(c,12)&&/^[a-f0-9]{12}$/.test(c)))
+        if(s.order!==undefined){
+          require(unique(s.order)&&s.order.length===s.codes.length&&s.order.every(c=>s.codes.includes(c)))
+          require(s.hit===(s.codes.indexOf(s.order[0])<3))
+        }
+      }
+    }
+  }
+
+  async function write(snapshot){
+    validate(snapshot)
+    const previous=new Map(library.flatMap(b=>b.items.map(r=>[r.asset,r])))
+    const marks=new Map(),created=[],retained=new Set()
+    const next=structuredClone(snapshot.briefs)
+    let maxReview=0
+    try{
+      for(const b of next){
+        b.exposed=new Set(b.exposed)
+        for(const r of b.reviews)maxReview=Math.max(maxReview,r.id)
+        for(const item of b.items){
+          // Reuse locally decoded immutable assets when only a caption changed.
+          let local=previous.get(item.asset)
+          if(!local){
+            const file=await window.cloud.download(item.asset)
+            local=await encode(file)
+            local.src=URL.createObjectURL(local.image)
+            created.push(local.src)
+          }
+          retained.add(local.src)
+          item.src=local.src
+          item.grid=local.grid
+          item.pca=local.pca
+          marks.set(b.id+'/'+item.id,item.proof)
+          delete item.proof
+        }
+      }
+    }catch(error){
+      created.forEach(src=>URL.revokeObjectURL(src))
+      throw error
+    }
+    // Keep the last usable state intact until all downloads and decoding succeed.
+    for(const r of previous.values())if(!retained.has(r.src))URL.revokeObjectURL(r.src)
+    library=next
+    imageId=snapshot.imageId
+    reviewId=Math.max(reviewId,maxReview)
+    proofMarks.clear()
+    for(const [k,v] of marks)proofMarks.set(k,v)
+  }
+
+  return {api,src,read,write,resume}
 })()
 window.demo=demo

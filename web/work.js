@@ -12,7 +12,7 @@ function proofDesk(){
     <div class="toolshelf"><label class="button upload">Import images<input type="file" multiple accept="image/jpeg,image/png"></label>
     <label>Shared family for variants<input id="familyName" maxlength="64" placeholder="Default to each filename"></label>
     <small>PNG or JPEG · 8 MB each · Up to 24 files per batch</small></div>
-    <div class="hint">Imports go into this brief. Use a new brief for client work. Selections and captions reset on reload.</div></div>
+    <div class="hint">Imports go into this brief. ${window.cloud?'Everyone in this workspace can see selections and captions.':'Use a new brief for client work. Selections and captions reset on reload.'}</div></div>
     <div class="toolshelf"><button id="allProof">Select all</button><button id="noneProof">Clear picks</button>
     <small id="proofCount" role="status"></small><button id="makeProof" class="primary">Export client proof</button></div>
     <div class="proofgrid">${items.map(r=>`<div class="sheet">
@@ -27,9 +27,12 @@ function proofDesk(){
     $('#makeProof').disabled=!n||n>24
   }
   const boxes=document.querySelectorAll('.pick input')
-  boxes.forEach((el,i)=>el.onchange=()=>{items[i].mark.include=el.checked;count()})
-  document.querySelectorAll('.proofgrid textarea').forEach((el,i)=>el.oninput=()=>items[i].mark.note=el.value)
-  const toggleAll=on=>{boxes.forEach((el,i)=>items[i].mark.include=el.checked=on);count()}
+  boxes.forEach((el,i)=>el.onchange=()=>{items[i].mark.include=el.checked;count();window.cloud?.changed()})
+  document.querySelectorAll('.proofgrid textarea').forEach((el,i)=>el.oninput=()=>{
+    items[i].mark.note=el.value
+    window.cloud?.changed()
+  })
+  const toggleAll=on=>{boxes.forEach((el,i)=>items[i].mark.include=el.checked=on);count();window.cloud?.changed()}
   $('#allProof').onclick=()=>toggleAll(true)
   $('#noneProof').onclick=()=>toggleAll(false)
   $('.upload input').onchange=async e=>{
