@@ -1,5 +1,5 @@
 let key=1, briefs, page='compare', state, pair, fresh=false, selected=[], turn=0
-const tabs=[['compare','Compare'],['gallery','Shortlist'],['lessons','History']]
+const tabs=[['compare','Compare'],['gallery','Shortlist'],['lessons','History'],['blind','Blind review']]
 const asset=id=>state.images.find(x=>x.id===id)
 const url=id=>`/api/${key}/images/${id}`
 const image=id=>`<img src="${url(id)}" alt="${esc(asset(id).name)}">`
@@ -56,6 +56,7 @@ function addImage(){
     })
 }
 function render(){
+  if(page==='blind') return assessments()
   if (page==='compare') compare()
   if (page==='gallery') gallery()
   if (page==='lessons') lessons()

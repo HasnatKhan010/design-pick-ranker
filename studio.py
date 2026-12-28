@@ -5,6 +5,7 @@ import sqlite3
 from datetime import datetime, timezone
 
 import numpy as np
+import blind
 from local import BASE, require
 from vision import decode, encode, direction, MARGIN, MIN_LESSONS, VERSION
 
@@ -21,6 +22,7 @@ def initialize(db):
         shown TEXT, forecast TEXT, choice TEXT CHECK(choice IN ('A','B','tie','skip')),
         taught INTEGER DEFAULT 0 CHECK(taught IN (0,1)), CHECK(a<>b));
     """)
+    blind.migrate(db)
     for key, label in enumerate(("Client decks", "Event posters"), 1):
         db.execute("INSERT INTO brief(id,name) VALUES(?,?)", (key, label))
         for path in sorted((BASE/"samples").glob("*.png")):
@@ -132,6 +134,8 @@ def choose(db, key, review, choice, teach):
     updated = db.execute("""UPDATE review SET choice=?,taught=? WHERE id=? AND brief=? AND choice IS NULL""",
                          (choice, teach, review, key))
     require(updated.rowcount, "That pair has expired or was already answered.", 409)
+    if teach:
+        blind.expose(db, key, review)
 
 
 def withdraw(db, key, review):
