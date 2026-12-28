@@ -5,7 +5,16 @@ import studio
 import blind
 from local import application, database, require
 
-app = application("Design Pick", studio.initialize, blind.migrate)
+app = application("Design Pick", studio.initialize, blind.migrate, studio.migrate)
+
+
+class Encoder(BaseModel):
+    version: str
+
+
+@app.post("/api/{key}/encoder")
+def select_encoder(key: int, data: Encoder, db=Depends(database)):
+    return studio.switch(db, key, data.version)
 
 
 class Brief(BaseModel):

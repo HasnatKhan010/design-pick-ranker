@@ -6,8 +6,23 @@ from datetime import datetime, timezone
 
 import numpy as np
 import blind
+import layout
 from local import BASE, require
 from vision import decode, encode, direction, MARGIN, MIN_LESSONS, VERSION
+
+
+def migrate(db):
+    if "encoder" not in {r["name"] for r in db.execute("PRAGMA table_info(brief)")}:
+        db.execute("ALTER TABLE brief ADD COLUMN encoder TEXT NOT NULL DEFAULT 'grid-edges-v1'")
+    if "encoder" not in {r["name"] for r in db.execute("PRAGMA table_info(review)")}:
+        db.execute("ALTER TABLE review ADD COLUMN encoder TEXT NOT NULL DEFAULT 'grid-edges-v1'")
+
+
+def switch(db, key, version):
+    require(version in (VERSION, layout.VERSION), "Unknown encoder.", 422)
+    brief(db, key)
+    db.execute("UPDATE brief SET encoder=? WHERE id=?", (version, key))
+    return gallery(db, key)
 
 
 def initialize(db):
@@ -23,6 +38,7 @@ def initialize(db):
         taught INTEGER DEFAULT 0 CHECK(taught IN (0,1)), CHECK(a<>b));
     """)
     blind.migrate(db)
+    migrate(db)
     for key, label in enumerate(("Client decks", "Event posters"), 1):
         db.execute("INSERT INTO brief(id,name) VALUES(?,?)", (key, label))
         for path in sorted((BASE/"samples").glob("*.png")):
@@ -37,7 +53,7 @@ def brief(db, key):
 
 
 def add(db, key, name, family, raw):
-    brief(db, key)
+    version = brief(db, key)["encoder"]
     require(name.strip() and family.strip(), "Name the image and its family.", 422)
     require(len(raw) <= 8_000_000, "Maximum file size is 8 MB.", 422)
     try:
@@ -47,19 +63,21 @@ def add(db, key, name, family, raw):
     mime = "image/png" if raw.startswith(b"\x89PNG") else "image/jpeg"
     asset = db.execute("INSERT INTO asset(brief,name,family,raw,mime) VALUES(?,?,?,?,?)",
                        (key, name.strip(), family.strip(), sqlite3.Binary(raw), mime)).lastrowid
-    db.execute("INSERT INTO feature VALUES(?,?,?)", (asset, VERSION, encode(image).tobytes()))
+    db.execute("INSERT INTO feature VALUES(?,?,?)", (asset, version, (layout.encode if version == layout.VERSION else encode)(image).tobytes()))
     return asset
 
 
 def vectors(db, key):
+    version = brief(db, key)["encoder"]
+    project = layout.encode if version == layout.VERSION else encode
     rows = db.execute("""SELECT a.id, f.embedding FROM asset a LEFT JOIN feature f
-        ON a.id=f.asset AND f.version=? WHERE a.brief=?""", (VERSION, key)).fetchall()
+        ON a.id=f.asset AND f.version=? WHERE a.brief=?""", (version, key)).fetchall()
     result = {}
     for r in rows:
         if r["embedding"] is None:
             raw = db.execute("SELECT raw FROM asset WHERE id=?", (r["id"],)).fetchone()[0]
-            vec = encode(decode(raw))
-            db.execute("INSERT INTO feature VALUES(?,?,?)", (r["id"], VERSION, vec.tobytes()))
+            vec = project(decode(raw))
+            db.execute("INSERT INTO feature VALUES(?,?,?)", (r["id"], version, vec.tobytes()))
         else:
             vec = np.frombuffer(r["embedding"], dtype="<f4")
         result[r["id"]] = vec
@@ -68,6 +86,7 @@ def vectors(db, key):
 
 def gallery(db, key):
     info = brief(db, key)
+    margin = layout.MARGIN if info["encoder"] == layout.VERSION else MARGIN
     v = vectors(db, key)
     reviews = [dict(x) for x in db.execute("""SELECT * FROM review WHERE brief=? AND choice IS NOT NULL
         ORDER BY id DESC""", (key,))]
@@ -82,13 +101,13 @@ def gallery(db, key):
     rows.sort(key=lambda x: -(x["score"] or 0))
     for i, row in enumerate(rows):
         row["close"] = vector is not None and any(
-            abs(rows[j]["score"]-row["score"]) < MARGIN for j in (i-1, i+1) if 0 <= j < len(rows))
+            abs(rows[j]["score"]-row["score"]) < margin for j in (i-1, i+1) if 0 <= j < len(rows))
     decided = {frozenset([r["a"], r["b"]]) for r in reviews if r["taught"] or r["choice"] == "tie"}
     pending_pairs = []
     if vector is not None and len(differences) >= MIN_LESSONS:
         for left, right in zip(rows, rows[1:]):
             gap = abs(left["score"] - right["score"])
-            if gap < MARGIN and frozenset([left["id"], right["id"]]) not in decided:
+            if gap < margin and frozenset([left["id"], right["id"]]) not in decided:
                 pending_pairs.append({
                     "a": left["id"], "b": right["id"],
                     "a_name": left["name"], "b_name": right["name"],
@@ -96,7 +115,7 @@ def gallery(db, key):
                     "gap": round(gap, 4),
                 })
     return dict(brief=info, images=rows, reviews=reviews, lessons=len(differences),
-                minimum=MIN_LESSONS, margin=MARGIN, encoder=VERSION, pending_pairs=pending_pairs)
+                minimum=MIN_LESSONS, margin=margin, encoder=info["encoder"], pending_pairs=pending_pairs)
 
 
 def present(db, key, ids=None, rng=None):
@@ -122,9 +141,9 @@ def present(db, key, ids=None, rng=None):
     forecast = "warming up"
     if state["lessons"] >= MIN_LESSONS:
         gap = images[a]["score"] - images[b]["score"]
-        forecast = "too close" if abs(gap) < MARGIN else ("A" if gap > 0 else "B")
-    review = db.execute("INSERT INTO review(brief,a,b,shown,forecast) VALUES(?,?,?,?,?)",
-                        (key, a, b, datetime.now(timezone.utc).isoformat(), forecast)).lastrowid
+        forecast = "too close" if abs(gap) < state["margin"] else ("A" if gap > 0 else "B")
+    review = db.execute("INSERT INTO review(brief,a,b,shown,forecast,encoder) VALUES(?,?,?,?,?,?)",
+                        (key, a, b, datetime.now(timezone.utc).isoformat(), forecast, state["encoder"])).lastrowid
     return {"id": review, "a": a, "b": b}
 
 
