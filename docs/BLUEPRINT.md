@@ -36,7 +36,11 @@ A designer selecting covers for a quiet client workshop also works on a lively e
 | DP-04 · Spatial features | Add grid deviations and edge energy. Version the cache. | A version change produces fresh features. Removing an image cleans up every version. |
 | DP-05 · Audit | Replay both synthetic experiments and test withdrawal. | Explain the color shortcut and show one top-three result that fails to improve. |
 
-## Next release ideas
+## Review workflows
+
+Blind review exports 4–64 designs from families never taught in this brief. The return file contains only ordered random IDs. A one-use snapshot binds those IDs to the brief and the candidate set, and stores the ranking at export. Membership changes require a new sheet. Legacy A/B decisions count as exposure because withdrawal history was unavailable. Completed results stay separate from lessons. The sheet strips file metadata, but visible content may identify the creator.
+
+### Original roadmap
 
 **First exercise · Pin the runner-up.** On a pair with a score gap below 0.12, display both images together as a pending decision in Shortlist. Ask the designer to choose or retain a tie. Test that a tie leaves all scores unchanged.
 

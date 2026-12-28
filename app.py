@@ -2,9 +2,10 @@ from typing import Literal
 from fastapi import Depends, File, Form, UploadFile, Response
 from pydantic import BaseModel, Field
 import studio
+import blind
 from local import application, database, require
 
-app = application("Design Pick", studio.initialize)
+app = application("Design Pick", studio.initialize, blind.migrate)
 
 
 class Brief(BaseModel):
@@ -35,6 +36,22 @@ def create(data: Brief, db=Depends(database)):
 def annotate(key: int, data: Note, db=Depends(database)):
     require(db.execute("UPDATE brief SET note=? WHERE id=?", (data.note, key)).rowcount)
     return {"saved": True}
+
+
+@app.get("/api/{key}/assessments")
+def assessments(key: int, db=Depends(database)):
+    return blind.summary(db, key, studio.gallery(db, key))
+
+
+@app.post("/api/{key}/assessments")
+def export_sheet(key: int, db=Depends(database)):
+    return blind.create(db, key, studio.gallery(db, key))
+
+
+@app.post("/api/{key}/assessments/return")
+def accept_order(key: int, order: list[str], db=Depends(database)):
+    require(4 <= len(order) <= 64 and all(len(code) == 12 for code in order), "Invalid IDs.", 422)
+    return blind.submit(db, key, studio.gallery(db, key), order)
 
 
 @app.get("/api/{key}/gallery")
