@@ -1,5 +1,5 @@
 let key=1, briefs, page='compare', state, pair, fresh=false, selected=[], turn=0
-const tabs=[['compare','Compare'],['gallery','Shortlist'],['lessons','History'],['blind','Blind review']]
+const tabs=[['compare','Compare'],['gallery','Shortlist'],['lessons','History'],['blind','Blind review'],['proofs','Proofs']]
 const asset=id=>state.images.find(x=>x.id===id)
 const url=id=>window.demo?window.demo.src(key,id):`/api/${key}/images/${id}`
 const image=id=>`<img src="${url(id)}" alt="${esc(asset(id).name)}">`
@@ -68,6 +68,7 @@ function addImage(){
     })
 }
 function render(){
+  if(page==='proofs')return proofDesk()
   if(page==='blind') return assessments()
   if (page==='compare') compare()
   if (page==='gallery') gallery()
@@ -205,4 +206,4 @@ document.addEventListener('keydown',e=>{
   const choice={a:'A',b:'B',t:'tie',s:'skip'}[e.key.toLowerCase()]
   if(choice){e.preventDefault();choose(choice)}
 })
-navigate('compare')
+navigate(location.hash==='#proofs'?'proofs':'compare')

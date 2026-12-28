@@ -1,0 +1,25 @@
+nav{min-width:0;overflow-x:auto;scrollbar-width:thin}
+nav button{white-space:nowrap;flex-shrink:0}
+@media(max-width:1150px){header nav button svg{display:none}header nav{gap:12px}}
+@media(max-width:530px){header nav{gap:7px}header nav button{font-size:12px}}
+@media(max-width:385px){header nav button{font-size:11px}}
+.work{margin:20px 0 40px;overflow-wrap:anywhere}
+.work .toolshelf{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:18px 0}
+.work .toolshelf small{margin-right:auto}
+.work .sheet{padding:20px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.work .hint{color:var(--muted);font-size:14px}
+.work label{display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+.work input:not([type=checkbox]),.work textarea{width:100%;min-width:0;font-weight:400;font-size:15px}
+.work h2{margin:0 0 8px}
+.work .upload{position:relative;cursor:pointer;display:inline-flex;align-items:center}
+.work .upload input{position:absolute;inset:0;opacity:0;height:100%;cursor:pointer}
+.upload:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:600px){.work .sheet{padding:14px}.work .toolshelf{gap:7px}}
+.proofgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:18px}
+.proofgrid .sheet{padding:12px}
+.proofgrid .sheet:has(:checked){border-color:var(--accent)}
+.proofzoom{width:100%;padding:0;cursor:zoom-in}
+.proofzoom img{width:100%;height:240px;object-fit:contain}
+.work .pick{display:flex;align-items:center;gap:10px;font-size:16px;margin:12px 0;cursor:pointer}
+.work textarea{resize:vertical;background:var(--paper)}
+@media(max-width:410px){header nav{gap:5px}header nav button{font-size:11px}}

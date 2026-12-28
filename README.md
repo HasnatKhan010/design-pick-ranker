@@ -13,6 +13,10 @@ Which cover fits a client presentation? Would you pick the same one for a festiv
 
 **The demo resets on reload.** Images and choices stay in the current tab. Keep it open until you import a returned ranking. For a persistent library, [run locally](#run-locally). Browser resizing can produce slightly different features from Pillow for new uploads.
 
+## [Send a client proof and collect revision notes](https://hasnatkhan010.github.io/design-pick-ranker/#proofs)
+
+Open **Proofs** in a new brief. Import up to 24 PNG or JPEG files per batch and set a shared family for variants. Pick up to 24 designs, write captions and export a self-contained HTML file. The client can approve, revise or pass on each design and return feedback.txt. Previews flatten transparency on white at up to 1440 pixels. This named review is separate from blind testing and training. Selections and captions last until reload. Check names and artwork before sharing.
+
 ## Try a complete review
 
 1. In **Client decks**, open **Shortlist**. Select Forma and Pulse, then **Compare selected**. Turn on **Teach this choice** and choose Forma. The switch resets after every pair.
