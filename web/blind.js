@@ -10,10 +10,10 @@ async function assessments(){
     <small>Only share artwork you have permission to send. Text inside images remains visible.</small>
     <button class="primary" onclick="exportBlind(this)" ${ready?'':'disabled'}>${icon('download')} Export blind sheet</button></section>
     <section class="box pad stack"><h2>Import a ranking</h2>
-    <p>Ask the reviewer to open the HTML file, select every design in order and return the downloaded JSON.</p>
+    <p>${window.demo?'Keep this tab open until import. Reloading clears the sheet. ':''}Ask the reviewer to open the HTML file, select every design in order and return the downloaded JSON.</p>
     <label>Ordered IDs<input type="file" accept=".json" onchange="importOrder(this)"></label></section></div>
-    <section class="box pad top stack"><h2>Client results</h2>
-    <p>${results.length?hits+' of '+results.length+' favorites appeared in the top three ('+pct(hits,results.length)+').':'No completed reviews for this brief.'}</p>
+    <section class="box pad top stack"><h2>Client favorites</h2>
+    <p>${results.length?hits+' of '+results.length+' in the top three ('+pct(hits,results.length)+').':'No completed reviews for this brief.'}</p>
     ${results.map(r=>`<div class="row spread"><span>${date(r.created)} · ${esc(r.encoder)}</span><b>${r.hit?'In top three':'Outside top three'}</b></div>`).join('')}
     <small>Based on rankings at export. These responses never teach the model.</small></section>`
 }
