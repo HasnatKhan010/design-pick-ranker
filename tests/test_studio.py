@@ -60,6 +60,27 @@ class StudioTests(unittest.TestCase):
         self.assertEqual(before, studio.gallery(self.db, 1)["images"])
         self.assertEqual(second, studio.gallery(self.db, 2))
 
+    def test_frozen_encoder_cache_and_switch(self):
+        import layout
+        before = studio.gallery(self.db, 2)
+        r = studio.present(self.db, 1, (1,2))
+        studio.choose(self.db, 1, r["id"], "A", True)
+        original = studio.gallery(self.db, 1)
+        state = studio.switch(self.db, 1, layout.VERSION)
+        self.assertEqual(state["encoder"], layout.VERSION)
+        self.assertEqual(state["margin"], .16)
+        self.assertEqual(state["reviews"], original["reviews"])
+        self.assertEqual(studio.gallery(self.db, 2), before)
+        vectors = studio.vectors(self.db, 1)
+        self.assertEqual(vectors[1].shape, (35,))
+        self.assertTrue(np.isfinite(vectors[1]).all())
+        self.assertEqual(studio.switch(self.db, 1, VERSION), original)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM feature WHERE asset=1").fetchone()[0],2)
+        studio.remove(self.db, 1, 1)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM feature WHERE asset=1").fetchone()[0],0)
+        with self.assertRaises(HTTPException):
+            studio.switch(self.db, 1, "unknown")
+
     def test_invalid_inputs(self):
         with self.assertRaises(HTTPException):
             studio.present(self.db, 1, (1,10))

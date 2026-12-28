@@ -1,0 +1,221 @@
+{
+  "seed": 204,
+  "training": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "evaluation": [
+    8,
+    9,
+    10,
+    11
+  ],
+  "system": [
+    "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "3.12.10",
+    "13.0.0"
+  ],
+  "models": {
+    "grid": {
+      "results": {
+        "decks": {
+          "lessons": 32,
+          "eligible": 78,
+          "skips": 6,
+          "ties": 12,
+          "top3": 0.71875,
+          "margins": {
+            "0.04": {
+              "agreement": 0.7361111111111112,
+              "coverage": 0.9230769230769231,
+              "issued": 72,
+              "correct": 53
+            },
+            "0.08": {
+              "agreement": 0.7352941176470589,
+              "coverage": 0.8717948717948718,
+              "issued": 68,
+              "correct": 50
+            },
+            "0.12": {
+              "agreement": 0.7538461538461538,
+              "coverage": 0.8333333333333334,
+              "issued": 65,
+              "correct": 49
+            },
+            "0.16": {
+              "agreement": 0.7833333333333333,
+              "coverage": 0.7692307692307693,
+              "issued": 60,
+              "correct": 47
+            },
+            "0.2": {
+              "agreement": 0.7894736842105263,
+              "coverage": 0.7307692307692307,
+              "issued": 57,
+              "correct": 45
+            },
+            "0.24": {
+              "agreement": 0.7884615384615384,
+              "coverage": 0.6666666666666666,
+              "issued": 52,
+              "correct": 41
+            }
+          }
+        },
+        "events": {
+          "lessons": 32,
+          "eligible": 84,
+          "skips": 6,
+          "ties": 6,
+          "top3": 0.4375,
+          "margins": {
+            "0.04": {
+              "agreement": 0.759493670886076,
+              "coverage": 0.9404761904761905,
+              "issued": 79,
+              "correct": 60
+            },
+            "0.08": {
+              "agreement": 0.7567567567567568,
+              "coverage": 0.8809523809523809,
+              "issued": 74,
+              "correct": 56
+            },
+            "0.12": {
+              "agreement": 0.7857142857142857,
+              "coverage": 0.8333333333333334,
+              "issued": 70,
+              "correct": 55
+            },
+            "0.16": {
+              "agreement": 0.7794117647058824,
+              "coverage": 0.8095238095238095,
+              "issued": 68,
+              "correct": 53
+            },
+            "0.2": {
+              "agreement": 0.7692307692307693,
+              "coverage": 0.7738095238095238,
+              "issued": 65,
+              "correct": 50
+            },
+            "0.24": {
+              "agreement": 0.7868852459016393,
+              "coverage": 0.7261904761904762,
+              "issued": 61,
+              "correct": 48
+            }
+          }
+        }
+      },
+      "bytes": 396,
+      "median_ms": 25.525750000000002,
+      "p95_ms": 40.39968
+    },
+    "pca": {
+      "results": {
+        "decks": {
+          "lessons": 32,
+          "eligible": 78,
+          "skips": 6,
+          "ties": 12,
+          "top3": 0.75,
+          "margins": {
+            "0.04": {
+              "agreement": 0.8026315789473685,
+              "coverage": 0.9743589743589743,
+              "issued": 76,
+              "correct": 61
+            },
+            "0.08": {
+              "agreement": 0.8108108108108109,
+              "coverage": 0.9487179487179487,
+              "issued": 74,
+              "correct": 60
+            },
+            "0.12": {
+              "agreement": 0.8082191780821918,
+              "coverage": 0.9358974358974359,
+              "issued": 73,
+              "correct": 59
+            },
+            "0.16": {
+              "agreement": 0.8260869565217391,
+              "coverage": 0.8846153846153846,
+              "issued": 69,
+              "correct": 57
+            },
+            "0.2": {
+              "agreement": 0.8208955223880597,
+              "coverage": 0.8589743589743589,
+              "issued": 67,
+              "correct": 55
+            },
+            "0.24": {
+              "agreement": 0.8153846153846154,
+              "coverage": 0.8333333333333334,
+              "issued": 65,
+              "correct": 53
+            }
+          }
+        },
+        "events": {
+          "lessons": 32,
+          "eligible": 84,
+          "skips": 6,
+          "ties": 6,
+          "top3": 0.46875,
+          "margins": {
+            "0.04": {
+              "agreement": 0.6623376623376623,
+              "coverage": 0.9166666666666666,
+              "issued": 77,
+              "correct": 51
+            },
+            "0.08": {
+              "agreement": 0.6533333333333333,
+              "coverage": 0.8928571428571429,
+              "issued": 75,
+              "correct": 49
+            },
+            "0.12": {
+              "agreement": 0.6621621621621622,
+              "coverage": 0.8809523809523809,
+              "issued": 74,
+              "correct": 49
+            },
+            "0.16": {
+              "agreement": 0.6712328767123288,
+              "coverage": 0.8690476190476191,
+              "issued": 73,
+              "correct": 49
+            },
+            "0.2": {
+              "agreement": 0.676056338028169,
+              "coverage": 0.8452380952380952,
+              "issued": 71,
+              "correct": 48
+            },
+            "0.24": {
+              "agreement": 0.6567164179104478,
+              "coverage": 0.7976190476190477,
+              "issued": 67,
+              "correct": 44
+            }
+          }
+        }
+      },
+      "bytes": 140,
+      "median_ms": 19.1416,
+      "p95_ms": 29.399094999999996
+    }
+  },
+  "selected": 0.16
+}

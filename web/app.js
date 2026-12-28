@@ -111,13 +111,18 @@ async function keepTie(a,b){
   await navigate('gallery')
   notify('Marked as a tie. All scores stayed unchanged.')
 }
+async function switchEncoder(version){
+  const seq=turn
+  await api(key+'/encoder',{version})
+  if(seq===turn) await navigate('gallery')
+}
 function gallery(){
   const rows=ranked()
   $('#main').innerHTML=intro('Your shortlist','Compare scores within this brief or select two designs to review.')+
-   `<div class="row spread tools"><label class="row"><input type="checkbox" ${fresh?'checked':''} onchange="fresh=this.checked;selected=[];gallery()">Untaught images only</label>
+   `<div class="row spread tools"><select aria-label="Image encoder" onchange="switchEncoder(this.value)"><option value="grid-edges-v1">Grid & edges</option><option value="layout-pca-v1" ${state.encoder==="layout-pca-v1"?"selected":""}>Learned layout</option></select><label class="row"><input type="checkbox" ${fresh?'checked':''} onchange="fresh=this.checked;selected=[];gallery()">Untaught images only</label>
    <div class="row">${btn('Compare selected','reviewSelected()','','swap')+btn('Export top three','exportTop()','primary','download')}</div></div>
    ${state.lessons < state.minimum ? `<div class="notice">${state.lessons?'Provisional order':'Library order'} · Teach ${state.minimum-state.lessons} more choices for an initial ranking.</div>`:
-   '<p class="sub">A gap under 0.12 is too close to call. Higher scores indicate a stronger match.</p>'}
+   `<p class="sub">A gap under ${state.margin.toFixed(2)} is too close to call. Higher scores indicate a stronger match.</p>`}
    ${pendingCard()}
    <div class="gallery top">${rows.map((r,i)=>`<div class="box tile"><label class="thumb">${image(r.id)}
       <input type="checkbox" aria-label="Select ${esc(r.name)}" onchange="toggle(${r.id},this)" ${selected.includes(r.id)?'checked':''}></label>
@@ -160,7 +165,7 @@ function lessons(){
     `<div class="stack">${state.reviews.map(r=>`<div class="box entry row spread"><div class="row">
      <div class="mini">${image(r.a)}${image(r.b)}</div>
      <div><h3>${esc(asset(r.a).name)} / ${esc(asset(r.b).name)}</h3>
-     <small>${date(r.shown)} · ${['A','B'].includes(r.choice)?'Chose '+esc(asset(r[r.choice.toLowerCase()]).name):r.choice} · Forecast ${['A','B'].includes(r.forecast)?esc(asset(r[r.forecast.toLowerCase()]).name):esc(r.forecast)}</small></div></div>
+     <small>${date(r.shown)} · ${['A','B'].includes(r.choice)?'Chose '+esc(asset(r[r.choice.toLowerCase()]).name):r.choice} · ${esc(r.encoder)} · Forecast ${['A','B'].includes(r.forecast)?esc(asset(r[r.forecast.toLowerCase()]).name):esc(r.forecast)}</small></div></div>
      ${r.taught?btn('Withdraw lesson',`forget(${r.id})`,'small','undo'):'<span class="tag gray">No active lesson</span>'}</div>`).join('')||'<div class="box empty"><h2>No reviews yet</h2><p>Choose a pair to start exploring your preferences.</p></div>'}</div>`
 }
 async function forget(id){

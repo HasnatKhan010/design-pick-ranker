@@ -1,5 +1,22 @@
 # Visual ranking report
 
+## Frozen layout encoder comparison
+
+This separate experiment trains the preference direction with 32 lessons from families 0–7. The PCA weights were learned beforehand from 512 independent procedural layouts. Families 8–11 select the highest mean agreement across briefs at a minimum 70% coverage per brief, breaking ties toward the smaller margin. The [development run](development.json) fixed 0.16 for PCA. Grid & edges retains 0.12. Families 12–17 supply the final 96 pairs per brief and 32 eight-design galleries. Identical pairs are used across both models. The earlier benchmark below uses a different training split.
+
+| Brief | Encoder | Agreement | Coverage | Favorite in top three |
+|---|---|---:|---:|---:|
+| Decks | Grid & edges | 77.4% | 79.5% | 30/32 |
+| Decks | Learned layout | 82.4% | 87.2% | 29/32 |
+| Posters | Grid & edges | 79.7% | 87.1% | 25/32 |
+| Posters | Learned layout | 65.7% | 82.4% | 20/32 |
+
+Grid & edges remains the default. PCA improved deck pair agreement but lost one deck gallery hit and five poster hits. It used 140 bytes per vector versus 396, excluding SQLite overhead and the shared checkpoint. Median / p95 encoding times were 27.84 / 33.24 ms for PCA and 36.45 / 43.46 ms for grid on this Windows CPU run. Timings include resizing and exclude file decoding, rendering and model loading. CPU, Python, Pillow, exclusions and counts are in [the final run](encoders.json). Font availability and machine load can affect reproduction.
+
+Run `python compare_encoders.py` and then `python compare_encoders.py --final` to reproduce the development and fixed-margin evaluation. Both use seed 204. No client responses or private images are read.
+
+## Original growth and palette benchmarks
+
 Run `python evaluate.py` after installing the [fixture fonts](../samples/PROVENANCE.md). The fixed margin is 0.12. Seed 204 creates 18 named families with four variants per family. Families 0–11 are available for teaching. Families 12–17 stay unseen. Each palette and motif within a family is paired with both a compact and an oversized layout.
 
 One script favors bright compact decks. The other prefers warm oversized posters. Labels come from the layout recipe and mean pixels. Both feature methods see the same allowed comparisons. Of 96 held-out pairs per brief, decks have 74 eligible, 16 tied and 6 skipped. Events have 86 eligible, 4 tied and 6 skipped. The left baseline always chooses A and uses the original shuffled order in the gallery.

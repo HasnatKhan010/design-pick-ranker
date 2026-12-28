@@ -1,0 +1,102 @@
+{
+  "seed": 204,
+  "training": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "evaluation": [
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+  ],
+  "system": [
+    "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "3.12.10",
+    "13.0.0"
+  ],
+  "models": {
+    "grid": {
+      "results": {
+        "decks": {
+          "lessons": 32,
+          "eligible": 78,
+          "skips": 6,
+          "ties": 12,
+          "top3": 0.9375,
+          "margins": {
+            "0.12": {
+              "agreement": 0.7741935483870968,
+              "coverage": 0.7948717948717948,
+              "issued": 62,
+              "correct": 48
+            }
+          }
+        },
+        "events": {
+          "lessons": 32,
+          "eligible": 85,
+          "skips": 6,
+          "ties": 5,
+          "top3": 0.78125,
+          "margins": {
+            "0.12": {
+              "agreement": 0.7972972972972973,
+              "coverage": 0.8705882352941177,
+              "issued": 74,
+              "correct": 59
+            }
+          }
+        }
+      },
+      "bytes": 396,
+      "median_ms": 36.45215,
+      "p95_ms": 43.4582
+    },
+    "pca": {
+      "results": {
+        "decks": {
+          "lessons": 32,
+          "eligible": 78,
+          "skips": 6,
+          "ties": 12,
+          "top3": 0.90625,
+          "margins": {
+            "0.16": {
+              "agreement": 0.8235294117647058,
+              "coverage": 0.8717948717948718,
+              "issued": 68,
+              "correct": 56
+            }
+          }
+        },
+        "events": {
+          "lessons": 32,
+          "eligible": 85,
+          "skips": 6,
+          "ties": 5,
+          "top3": 0.625,
+          "margins": {
+            "0.16": {
+              "agreement": 0.6571428571428571,
+              "coverage": 0.8235294117647058,
+              "issued": 70,
+              "correct": 46
+            }
+          }
+        }
+      },
+      "bytes": 140,
+      "median_ms": 27.8393,
+      "p95_ms": 33.2419
+    }
+  }
+}
