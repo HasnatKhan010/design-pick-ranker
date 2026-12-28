@@ -3,29 +3,31 @@ const tabs=[['compare','Compare'],['gallery','Shortlist'],['lessons','History'],
 const asset=id=>state.images.find(x=>x.id===id)
 const url=id=>window.demo?window.demo.src(key,id):`/api/${key}/images/${id}`
 const image=id=>`<img src="${url(id)}" alt="${esc(asset(id).name)}">`
-async function navigate(to,ids=null) {
+async function navigate(to,ids=null,restore=null) {
   const seq=++turn
   $('#toast').hidden=true
   $('#main').inert=true
   try {
-    await loadPage(seq,to,ids)
+    await loadPage(seq,to,ids,restore)
   } finally {
     if(seq===turn) $('#main').inert=false
   }
 }
-async function loadPage(seq,to,ids){
+async function loadPage(seq,to,ids,restore){
   page=to
   selected=[]
   header(tabs,page,btn('Add image','addImage()','dark','plus'))
   const [b,s] = await Promise.all([api('briefs'), api(key+'/gallery')])
   if (seq!==turn) return
   briefs=b; state=s
+  const resumed=page==='compare'&&restore&&state.images.length>=2&&demo.resume(key,restore.pair)
   if (page==='compare' && state.images.length>=2) {
-    const p=await api(key+'/pairs',ids)
+    const p=resumed||await api(key+'/pairs',ids)
     if (seq!==turn) return
     pair=p
   }
   await render()
+  if(seq===turn&&resumed&&restore.teach)$('#teach').checked=true
 }
 function intro(title,sub){
   return `<div class="intro"><div><h1>${title}</h1><p class="sub">${sub}</p></div>
@@ -35,7 +37,7 @@ function intro(title,sub){
 }
 function switchBrief(v){
   if(v==='new'){
-    $('select').value=key
+    $('.picker select').value=key
     modal('Create a brief','<label>Brief name<input required name="name" maxlength="60"></label>','Create brief',async form=>{
       fresh=false
       key=(await api('briefs',{name:form.get('name')})).id
@@ -206,4 +208,15 @@ document.addEventListener('keydown',e=>{
   const choice={a:'A',b:'B',t:'tie',s:'skip'}[e.key.toLowerCase()]
   if(choice){e.preventDefault();choose(choice)}
 })
-navigate(location.hash==='#proofs'?'proofs':'compare')
+page=location.hash==='#proofs'?'proofs':'compare'
+if(window.cloud){
+  window.cloud.register({
+    read:demo.read,
+    write:demo.write,
+    refresh:async()=>{
+      const restore=page==='compare'&&pair&&$('#teach')?{pair,teach:$('#teach').checked}:null
+      if(!(await api('briefs')).some(b=>b.id===key))key=1
+      await navigate(page,null,restore)
+    }
+  })
+}else navigate(page)

@@ -26,4 +26,7 @@ html = (out/"index.html").read_text(encoding="utf8").replace("/web/","./")
 html = html.replace('<script defer src="./app.js">','<script defer src="./fixtures.js"></script>\n'
                     '  <script defer src="./demo.js"></script>\n  <script defer src="./app.js">')
 html = html.replace("Local only","Demo · Resets on reload")
+html = html.replace('<body>', '<body><a class="cloud-entry" href="https://fieldwork-studio-hk.vercel.app/" '
+                    'style="display:block;padding:7px 12px;background:#193a33;color:white;text-align:center;font:14px system-ui">'
+                    'Sign in to save and share work in Fieldwork Studio ↗</a>')
 (out/"index.html").write_text(html,encoding="utf8")

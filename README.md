@@ -1,5 +1,9 @@
 # Design Pick
 
+**[Open Fieldwork Studio](https://fieldwork-studio-hk.vercel.app/)** · [Workspace guide](https://github.com/HasnatKhan010/briefshelf-search/tree/main/cloud)
+
+Sign in with a synced passkey, open Design Pick, and wait for **Synced** before leaving. To collaborate, create a separate workspace under **New workspace → Manage team** and share a single-use invitation. Editors can change all three tools. The GitHub Pages demo is separate and resets on reload.
+
 [![CI](https://github.com/HasnatKhan010/design-pick-ranker/actions/workflows/checks.yml/badge.svg)](https://github.com/HasnatKhan010/design-pick-ranker/actions/workflows/checks.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
 ![Pillow + NumPy](https://img.shields.io/badge/vision-Pillow%20%2B%20NumPy-4B8BBE)
@@ -13,9 +17,17 @@ Which cover fits a client presentation? Would you pick the same one for a festiv
 
 **The demo resets on reload.** Images and choices stay in the current tab. Keep it open until you import a returned ranking. For a persistent library, [run locally](#run-locally). Browser resizing can produce slightly different features from Pillow for new uploads.
 
+## Shared design library
+
+In a connected workspace, **First brief** starts empty. Import artwork in **Proofs**, check the images to share, and add captions. Teammates in that workspace share the original uploads, brief notes, selections, captions, answered comparisons, encoder choice and blind review records. A taught comparison affects the whole brief. Browsing a pair alone creates no shared review.
+
+Share a downloaded proof with an outside client who only needs the selected previews. Giving a client workspace access exposes other briefs and the original uploads. The standalone trial and local app keep their previous storage behavior.
+
+After building the web app, run `python adapter_check.py` to test two browser clients, image restoration and malformed updates using a local stand-in for the cloud transport.
+
 ## [Send a client proof and collect revision notes](https://hasnatkhan010.github.io/design-pick-ranker/#proofs)
 
-Open **Proofs** in a new brief. Import up to 24 PNG or JPEG files per batch and set a shared family for variants. Pick up to 24 designs, write captions and export a self-contained HTML file. The client can approve, revise or pass on each design and return feedback.txt. Previews flatten transparency on white at up to 1440 pixels. This named review is separate from blind testing and training. Selections and captions last until reload. Check names and artwork before sharing.
+Open **Proofs** in a new brief. Import up to 24 PNG or JPEG files per batch and set a shared family for variants. Pick up to 24 designs, write captions and export a self-contained HTML file. The client can approve, revise or pass on each design and return feedback.txt. Previews flatten transparency on white at up to 1440 pixels. This named review is separate from blind testing and training. Outside a connected workspace, selections and captions last until reload. Check names and artwork before sharing.
 
 ## Try a complete review
 
