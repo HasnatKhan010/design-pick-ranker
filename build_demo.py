@@ -1,0 +1,29 @@
+"""Allowlisted Pages build. Never opens a journal or user asset directory."""
+import json
+from pathlib import Path
+import shutil
+
+import layout
+import vision
+
+out = Path("_site")
+out.mkdir(exist_ok=True)
+for name in ("index.html","app.js","common.js","blind.js","base.css","style.css","logo.svg","font.css","OFL.txt"):
+    shutil.copy(Path("web") / name, out)
+shutil.copy("demo.js", out)
+items = []
+for i, name in enumerate(("Forma","Pulse","Orbit","Field","Shift","Index","Frame","Loop")):
+    filename = f"{i:02}-{name}.png"
+    raw = (Path("samples") / filename).read_bytes()
+    image = vision.decode(raw)
+    (out / filename).write_bytes(raw)
+    items.append(dict(name=name, family=f"{i:02}", src="./"+filename,
+                      grid=vision.encode(image).tolist(), pca=layout.encode(image).tolist()))
+seed = {"items":items,"basis":layout.weights().tolist(),"grid":vision.VERSION,"pca":layout.VERSION,
+        "minimum":vision.MIN_LESSONS,"margins":{vision.VERSION:vision.MARGIN,layout.VERSION:layout.MARGIN}}
+(out/"fixtures.js").write_text("const fixtures="+json.dumps(seed)+";\n",encoding="utf8")
+html = (out/"index.html").read_text(encoding="utf8").replace("/web/","./")
+html = html.replace('<script defer src="./app.js">','<script defer src="./fixtures.js"></script>\n'
+                    '  <script defer src="./demo.js"></script>\n  <script defer src="./app.js">')
+html = html.replace("Local only","Demo · Resets on reload")
+(out/"index.html").write_text(html,encoding="utf8")

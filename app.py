@@ -6,6 +6,7 @@ import blind
 from local import application, database, require
 
 app = application("Design Pick", studio.initialize, blind.migrate, studio.migrate)
+app.version = "1.0.0"
 
 
 class Encoder(BaseModel):

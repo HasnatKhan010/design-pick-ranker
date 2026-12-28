@@ -5,13 +5,45 @@
 ![Pillow + NumPy](https://img.shields.io/badge/vision-Pillow%20%2B%20NumPy-4B8BBE)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 
-Learn a different visual direction for every brief and export a three-image review sheet.
+**[Open the live demo](https://hasnatkhan010.github.io/design-pick-ranker/)** · [Watch a walkthrough](docs/walkthrough.gif) · [Benchmarks](docs/BENCHMARK.md) · [Blueprint](docs/BLUEPRINT.md)
 
-**Pillow · NumPy · SQLite · FastAPI** · Local single-user application · Python 3.12
+Which cover fits a client presentation? Would you pick the same one for a festival poster? Compare two designs at a time, teach a preference for each brief, then see how well your shortlist matches an independent review.
 
-![Design Pick main screen](docs/home.png)
+![Two original covers, Forma and Pulse, in the comparison workspace](docs/home.png)
 
-[Product blueprint and learning issues](docs/BLUEPRINT.md) · [Measured results](docs/BENCHMARK.md) · [Machine-readable report](docs/results.json)
+**The demo resets on reload.** Images and choices stay in the current tab. Keep it open until you import a returned ranking. For a persistent library, [run locally](#run-locally). Browser resizing can produce slightly different features from Pillow for new uploads.
+
+## Try a complete review
+
+1. In **Client decks**, open **Shortlist**. Select Forma and Pulse, then **Compare selected**. Turn on **Teach this choice** and choose Forma. The switch resets after every pair.
+2. Repeat with Forma over Orbit, then Orbit over Pulse. Use **A** or **B** to pick a side, **T** to tie and **S** to skip. Positions change between comparisons.
+3. Return to **Shortlist** for an initial ranking. Expand close decisions to compare again or keep a tie. **Export top three** saves a standalone HTML sheet with scores.
+4. Open **Blind review** and choose **Export blind sheet**. These three lessons leave five sample designs from untouched families. The reviewer opens the HTML offline, clicks every design from favorite to least favorite and downloads the ranking.
+5. Import the returned JSON in the same brief. The app checks the ordered IDs against the saved sheet and reports whether the favorite made the predicted top three. Review results stay separate from lessons.
+6. Withdraw a lesson in **History** or switch to **Event posters** to try a different direction. Withdrawal updates the ranking. A family used for training stays excluded from future blind tests.
+
+![Shortlist showing scores, family labels and close decisions](docs/gallery.png)
+
+Blind review needs at least three lessons and 4–64 eligible images. Give related variations the same family label. Each sheet shuffles the artwork and replaces filenames with random codes. The artwork itself can still identify its creator. Only share material you have permission to distribute.
+
+**Coming from Tradeoff Lab?** Open **Brief notes** and import your decision JSON or [try the sample](samples/choice.json). The text guides your judgment. Only choices you explicitly teach affect the model.
+
+## What shipped in 1.0
+
+| Change | Pull request |
+| --- | --- |
+| Close decisions, ties and skips | [#1](https://github.com/HasnatKhan010/design-pick-ranker/pull/1) |
+| Blind review, snapshot validation and separate evaluation history | [#2](https://github.com/HasnatKhan010/design-pick-ranker/pull/2) |
+| Per-brief encoder selection and held-out comparison | [#3](https://github.com/HasnatKhan010/design-pick-ranker/pull/3) |
+| Responsive workspace, live demo and browser checks | [#4](https://github.com/HasnatKhan010/design-pick-ranker/pull/4) |
+
+## How the ranking works
+
+Each brief learns its own direction from the differences between chosen and rejected images. Scores compare designs within that brief. Small gaps are flagged for another look. The local cache keys features by image and encoder version.
+
+**Grid & edges** remains the default. It describes color and structure with 99 numbers. **Learned layout** combines a frozen PCA projection trained on 512 original procedural layouts with color. Switch between them in Shortlist.
+
+On held-out synthetic pairs, Learned layout improved deck agreement from 77.4% to 82.4% but reduced poster agreement from 79.7% to 65.7%. Grid & edges placed the favorite in the top three more often for both briefs. Agreement counts only pairs above each confidence threshold. See the [coverage, latency and gallery results](docs/BENCHMARK.md) and [raw comparison](docs/encoders.json). These are scripted experiments. No human study has been run.
 
 ## Run locally
 
@@ -30,38 +62,25 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8103
 
 Open [the app](http://127.0.0.1:8103/) or inspect [the local API](http://127.0.0.1:8103/docs). Press Ctrl+C to stop. The app requires no API key or remote model. Installing dependencies normally requires internet access.
 
-## Try it
+The first launch creates `data/studio.sqlite3`. Set `STUDIO_DB` before launch for a separate database. Stop the server before copying the file. Keep the API on loopback for one trusted user. It has no authentication or storage encryption. Downloaded exports remain separate copies.
 
-1. In **Client decks**, look for a quiet layout. Check **Teach this choice** and click the image. Repeat for at least three different pairs. Consent resets after each response.
-2. Open **Shortlist**. Filter to untaught images or select two to compare. Try **Export top three** to create a standalone offline review sheet.
-3. In **Event posters**, teach contrasting choices. Notice how the same sample art can move up or down across briefs.
-4. In **History**, withdraw a lesson. Remove an image from Shortlist to delete its associated reviews and cached features. See [sample provenance and font setup](samples/PROVENANCE.md).
+## Verify the build
 
-![Shortlist with scores and family labels](docs/gallery.png)
-
-[Watch the 14-second walkthrough](docs/walkthrough.gif) · The recording steps through three teaching choices, a ranked gallery and the lesson history.
-
-**Optional handoff** · Open **Brief notes** and choose the Tradeoff Lab export or [a sample decision](samples/choice.json). Text guides your judgment. Only the pair choices you teach affect the ranker.
-
-## Learn from the code
-
-Read `vision.py` for fixed 99-number descriptors and `studio.py` for order logging, lesson withdrawal and ranking. `artwork.py` generates the geometric test images. See the font requirements before running `evaluate.py`.
-
-**First exercise · Run the benchmark with and without `--confounded`. Explain how a color shortcut can make the simpler model look unusually strong.**
-
-Run these commands in the activated environment. Tests and evaluation use disposable data and leave your journal or library untouched.
+Run in the activated environment. See [artwork, checkpoint and font provenance](samples/PROVENANCE.md) for benchmark prerequisites.
 
 ```sh
 python -m unittest discover -s tests -v
 python evaluate.py
+python evaluate.py --confounded
+python compare_encoders.py --final
+python build_demo.py
+python -m pip install playwright
+python -m playwright install chromium
+python browser_check.py --local
 ```
+
+The browser checks exercise the static build and a disposable SQLite library. GitHub Pages publishes the generated `_site` directory from main after the browser workflow passes.
 
 ## License
 
-Licensed under the [MIT License](LICENSE).
-
-## Storage and limits
-
-The first launch creates `data/studio.sqlite3`. Set `STUDIO_DB` to another new path before launch for a separate practice database. Stop the server before copying a database. The data folder is ignored by Git. A downloaded handoff is an independent copy and may contain private material.
-
-This is a working learning project for one trusted local user with a small collection. Keep it on loopback. It has no account system, multi-user permissions, encrypted storage or deployment configuration. Results in this repository come from fictional examples. No user study has been run.
+[MIT](LICENSE) · Instrument Sans is bundled under the [SIL Open Font License](web/OFL.txt).
